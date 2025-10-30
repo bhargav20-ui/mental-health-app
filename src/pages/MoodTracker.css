@@ -1,0 +1,45 @@
+.mood-tracker {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.mood-input {
+  margin: 20px 0;
+}
+
+select {
+  padding: 8px;
+  font-size: 16px;
+}
+
+button {
+  padding: 8px 14px;
+  margin-left: 10px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #357abd;
+}
+
+.mood-history {
+  margin-top: 30px;
+  text-align: left;
+  display: inline-block;
+}
+
+.mood-history ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.mood-history li {
+  background-color: #f3f8ff;
+  margin: 5px 0;
+  padding: 8px;
+  border-radius: 4px;
+}
