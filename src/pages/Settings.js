@@ -74,14 +74,6 @@ export default function Settings() {
     window.location.href = "/login";
   }
 
-  async function handleDeleteAccount() {
-    if (window.confirm("Are you sure you want to delete your account? This cannot be undone.")) {
-      const { error } = await supabase.auth.admin.deleteUser(user.id);
-      alert(error ? error.message : "Account deleted successfully.");
-      window.location.href = "/";
-    }
-  }
-
   function goBack() {
     if (window.history.length > 1) window.history.back();
     else window.location.href = "/";
@@ -234,9 +226,9 @@ export default function Settings() {
           <button onClick={handleLogout} style={s.button}>
             Logout
           </button>
-          <button onClick={handleDeleteAccount} style={s.danger}>
-            Delete Account
-          </button>
+          <p style={s.smallNote}>
+            Account deletion is not available in this demo. Do not store sensitive personal information here.
+          </p>
         </div>
       </section>
 
