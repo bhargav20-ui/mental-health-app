@@ -1,16 +1,88 @@
-# React + Vite
+# Mental Health Support Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React application backed by Supabase for student wellbeing check-ins, mood tracking, self-help resources, account profiles, and a supportive chat companion.
 
-Currently, two official plugins are available:
+> This is a student project, not a medical device or clinical service. It does not diagnose, treat, monitor emergencies, or replace qualified mental-health support.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Current application
 
-## React Compiler
+- Supabase email/password authentication.
+- Protected dashboard, profile, settings, resources, mood tracker, and support companion routes.
+- Mood reflections and recent mood history.
+- A rule-based conversational support companion with basic keyword-based crisis messaging.
+- Supabase-backed chat and mood data, subject to the project's database Row Level Security (RLS) policies.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Important implementation note:** The active route imports `src/pages/Chatbot.js`, which currently generates deterministic template-based responses. The separate `AIChatbot.jsx` and Supabase Edge Function are experimental code and are not the active chat route. Do not describe the active companion as an LLM-powered chatbot until that integration is completed and tested.
 
-## Expanding the ESLint configuration
+## Technology
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React 18
+- Create React App / `react-scripts`
+- React Router
+- Supabase Auth and Postgres
+- Recharts and Lucide React
+
+## Run locally
+
+Use Node.js 18 or 20.
+
+```bash
+npm ci
+cp .env.example .env
+npm start
+```
+
+On Windows PowerShell:
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm start
+```
+
+Open http://localhost:3000.
+
+Set these values in `.env`:
+
+```dotenv
+REACT_APP_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+REACT_APP_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+
+The Supabase anon/publishable key is designed to be present in a browser application. It does **not** protect data by itself. Never use a Supabase `service_role` key in this repository or in browser code.
+
+## Database and privacy requirements
+
+Before deploying or using real student data, verify that Row Level Security is enabled on every table and that policies restrict reads, inserts, updates, and deletes to the authenticated owner. Review at least:
+
+- `profiles` — owner should match `auth.uid()`.
+- `moods` — `user_id` should match `auth.uid()`.
+- `chat_messages` — access must be limited to the authenticated user's conversation.
+- `chat_conversations` — `user_id` should match `auth.uid()`.
+- `crisis_alerts` — do not expose crisis notes to other students or anonymous users; define a narrowly scoped, authorized staff workflow before enabling this table.
+
+The repository does not currently contain a complete Supabase schema and RLS migration set, so the database policies have not been independently verified. Do not deploy with real student information until those policies have been reviewed in the Supabase project.
+
+## Safety boundaries
+
+- The support companion is not a therapist, diagnosis tool, or emergency response service.
+- Keyword matching can miss crisis language and can also produce false positives. It must never be treated as a reliable risk assessment.
+- Do not promise that a counselor or administrator has been notified unless a real, tested alert workflow exists.
+- Use locally verified crisis and emergency resources, and direct users at immediate risk to local emergency services and trusted people.
+- Store only the minimum data needed. Provide clear retention and account-deletion procedures before production use.
+
+## Scripts
+
+```bash
+npm start
+npm test
+npm run build
+```
+
+## Deployment status
+
+The React application can be built as a static site, but this repository is not yet marked deployment-ready. First verify the Supabase RLS policies, remove the unused experimental authentication path, and test the active application end-to-end. Configure the two `REACT_APP_*` environment variables in the chosen hosting provider; these values are embedded in the public frontend bundle, so only the anon key belongs there.
+
+## Author
+
+Bhargav · https://github.com/bhargav20-ui
