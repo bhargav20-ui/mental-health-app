@@ -96,7 +96,7 @@ function AuthenticatedApp({ user, onLogout }) {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/chatbot" element={<Chatbot user={user} />} />
-        <Route path="/mood-tracker" element={<MoodTracker propUser={user} />} />
+        <Route path="/mood-tracker" element={<MoodTracker user={user} />} />
         <Route path="/resources" element={<Resources />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
