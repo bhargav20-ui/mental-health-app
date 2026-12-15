@@ -1,6 +1,20 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = "https://uzyfzjqkwcdqbpiugdsx.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6eWZ6anFrd2NkcWJwaXVnZHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE0NTYxMzAsImV4cCI6MjA3NzAzMjEzMH0.T6nTTcRTBpYz5gLi9WIeiKdWnjDurEBaeoK4kg3P6EE";
+const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
+const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error(
+    "Missing Supabase configuration. Set REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY."
+  );
+}
+
+// The anon key is public by design. Protect every table with Supabase RLS policies.
+// Never put a service_role key in this React application.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
