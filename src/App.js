@@ -4,33 +4,61 @@ import { supabase } from "./supabaseClient";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
-import Profile from "./pages/Profile"; 
+import Profile from "./pages/Profile";
 import Chatbot from "./pages/Chatbot";
 import Settings from "./pages/Settings";
 import MoodTracker from "./pages/MoodTracker";
 import Resources from "./pages/Resources";
 
-
 function App() {
   const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    const currentSession = supabase.auth.getSession();
-    currentSession.then(({ data: { session } }) => {
-      setSession(session);
+    let mounted = true;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setAuthReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (error) console.error("Unable to restore the Supabase session.");
+      setSession(data?.session ?? null);
+      setAuthReady(true);
     });
 
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Sign out failed.");
+      window.alert("Unable to sign out. Please try again.");
+    }
+  }
 
   return (
     <Router>
-      {session ? (
-        <AuthenticatedApp onLogout={() => supabase.auth.signOut()} />
+      {!authReady ? (
+        <main className="page-wrap" aria-live="polite">
+          <div className="card">
+            <p className="muted">Restoring your session…</p>
+          </div>
+        </main>
+      ) : session ? (
+        <AuthenticatedApp
+          user={session.user}
+          onLogout={handleLogout}
+        />
       ) : (
         <UnauthenticatedApp />
       )}
@@ -38,7 +66,7 @@ function App() {
   );
 }
 
-function AuthenticatedApp({ onLogout }) {
+function AuthenticatedApp({ user, onLogout }) {
   return (
     <>
       <nav
@@ -50,10 +78,12 @@ function AuthenticatedApp({ onLogout }) {
           justifyContent: "space-between",
         }}
       >
-        <div style={{ fontWeight: "bold", fontSize: "18px" }}>🧠 Mental Health Platform</div>
+        <div style={{ fontWeight: "bold", fontSize: "18px" }}>
+          Mental Health Support Platform
+        </div>
         <div>
           <Link to="/dashboard" style={navLinkStyle}>Dashboard</Link>
-          <Link to="/chatbot" style={navLinkStyle}>Chatbot</Link>
+          <Link to="/chatbot" style={navLinkStyle}>Support Companion</Link>
           <Link to="/mood-tracker" style={navLinkStyle}>Mood Tracker</Link>
           <Link to="/resources" style={navLinkStyle}>Resources</Link>
           <Link to="/profile" style={navLinkStyle}>Profile</Link>
@@ -63,14 +93,14 @@ function AuthenticatedApp({ onLogout }) {
       </nav>
 
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/chatbot" element={<Chatbot />} />
-        <Route path="/mood-tracker" element={<MoodTracker />} />
+        <Route path="/chatbot" element={<Chatbot user={user} />} />
+        <Route path="/mood-tracker" element={<MoodTracker propUser={user} />} />
         <Route path="/resources" element={<Resources />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Navigate to="/dashboard" />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </>
   );
@@ -81,7 +111,7 @@ function UnauthenticatedApp() {
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route path="*" element={<Navigate to="/" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
