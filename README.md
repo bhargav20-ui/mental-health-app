@@ -27,7 +27,7 @@ A React application backed by Supabase for student wellbeing check-ins, mood tra
 Use Node.js 18 or 20.
 
 ```bash
-npm ci
+npm install
 cp .env.example .env
 npm start
 ```
@@ -35,7 +35,7 @@ npm start
 On Windows PowerShell:
 
 ```powershell
-npm ci
+npm install
 Copy-Item .env.example .env
 npm start
 ```
