@@ -16,19 +16,25 @@ function App() {
 
   useEffect(() => {
     let mounted = true;
+    let receivedEvent = false;
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
+      receivedEvent = true;
       setSession(nextSession);
       setAuthReady(true);
     });
 
     supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return;
+      if (!mounted || receivedEvent) return;
       if (error) console.error("Unable to restore the Supabase session.");
       setSession(data?.session ?? null);
+      setAuthReady(true);
+    }).catch(() => {
+      if (!mounted || receivedEvent) return;
+      setSession(null);
       setAuthReady(true);
     });
 
@@ -39,8 +45,10 @@ function App() {
   }, []);
 
   async function handleLogout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch {
       console.error("Sign out failed.");
       window.alert("Unable to sign out. Please try again.");
     }
